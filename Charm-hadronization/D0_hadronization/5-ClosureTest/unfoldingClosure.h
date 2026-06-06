@@ -10,8 +10,8 @@ using namespace std;
 
 struct UnfoldData {
     // Step 2: apply efficiency (pT,D dependent) correction
-    std::pair<TH1D*, TH1D*> hSelectionEfficiency;                           // first = prompt D0s, second = non-prompt D0s
-    std::pair<TH1D*, TH1D*> hSelectionEfficiency_run3_particleLevel;        // first = prompt D0s, second = non-prompt D0s
+    std::pair<TH1D*, TH1D*> hSelectionEfficiency;                           // detector level: first = prompt D0s, second = non-prompt D0s
+    std::pair<TH1D*, TH1D*> hSelectionEfficiency_run3_particleLevel;        // particle level: first = prompt D0s, second = non-prompt D0s
 
     // Step 3: input (background subtracted, efficiency corrected, B fed-down) 2D distribution (pT,jet vs DeltaR) with corrections applied to be unfolded
     TH2D* hBFedDownData;
@@ -171,41 +171,41 @@ UnfoldData calculateKinematics(TFile* fClosureInput, const std::vector<TH1D*>& h
         bool recoDeltaRRange = ((MCDaxisDistance >= binning.deltaRBinEdges_detector[0]) && (MCDaxisDistance < MCDDeltaRcut));
         bool recoLevelRange = (abs(MCDjetEta) < MCDetaCut) && (abs(MCDhfY) < MCDyCut) && recoJetPtRange && recoHfPtRange && recoDeltaRRange;
         
-        // Find the bin corresponding to the given pT,D value
-        int bin = dataContainer.hSelectionEfficiency.first->FindBin(MCDhfPt);
-        // Get the efficiency value from the bin content
-        double efficiency_prompt = dataContainer.hSelectionEfficiency.first->GetBinContent(bin);
+        // Get the efficiency value from the bin content (find the bin corresponding to the given pT,D value)
+        int particleBin = dataContainer.hSelectionEfficiency_run3_particleLevel.first->FindBin(MCPhfPt);  // ← use MCPhfPt
+        double eff_prompt_particle = dataContainer.hSelectionEfficiency_run3_particleLevel.first->GetBinContent(particleBin);
+        int detectorBin = dataContainer.hSelectionEfficiency.first->FindBin(MCDhfPt);  // ← use MCDhfPt
+        double eff_prompt_detector = dataContainer.hSelectionEfficiency.first->GetBinContent(detectorBin);
 
         // Fill response matrix and kinematic efficiency histograms
         if (genLevelRange && recoLevelRange && passBDTcut) { // use matched selected sample to describe kinematic smearing requires correction with the inverse of selection efficiency
 
             // Fill 4D RooUnfoldResponse object (jet pT shape is influenced by D0 pT efficiency)
-            dataContainer.response->Fill(MCDjetPt, MCDDeltaR, MCPjetPt, MCPDeltaR, 1./efficiency_prompt);
+            dataContainer.response->Fill(MCDjetPt, MCDDeltaR, MCPjetPt, MCPDeltaR, 1. / eff_prompt_detector);
             
             // Fill response matrix projections
-            dataContainer.hResponse2D[0]->Fill(MCDDeltaR, MCPDeltaR, 1./efficiency_prompt);
-            dataContainer.hResponse2D[1]->Fill(MCDjetPt, MCPjetPt, 1./efficiency_prompt);
+            dataContainer.hResponse2D[0]->Fill(MCDDeltaR, MCPDeltaR, 1. / eff_prompt_detector);
+            dataContainer.hResponse2D[1]->Fill(MCDjetPt, MCPjetPt, 1. / eff_prompt_detector);
 
             
         }
         // No need for passBDTCut condition in the following, since we want to fill the kinematic efficiency histograms for all the entries that are inside the kinematic range,
         // independently of whether they pass the BDT cut or not, since the kinematic efficiency is meant to correct for the geometrical and kinematic acceptance of the detector,
         // not for the BDT selection efficiency (which is already corrected for in the fed-down subtraction step).
-        int particleBin = dataContainer.hSelectionEfficiency_run3_particleLevel.first->FindBin(MCPhfPt);  // ← use MCPhfPt
-        double eff_particle = dataContainer.hSelectionEfficiency_run3_particleLevel.first->GetBinContent(particleBin);
-        if (genLevelRange && recoLevelRange) {
+        
+        if (genLevelRange && recoLevelRange) {// && passBDTcut
             // Fill kinematic efficiency numerator histograms
-            dataContainer.hKineEffParticle[0]->Fill(MCPjetPt, MCPDeltaR);
-            dataContainer.hKineEffDetector[0]->Fill(MCDjetPt, MCDDeltaR);
+            dataContainer.hKineEffParticle[0]->Fill(MCPjetPt, MCPDeltaR);//, 1. / eff_prompt_detector
+            dataContainer.hKineEffDetector[0]->Fill(MCDjetPt, MCDDeltaR);//, 1. / eff_prompt_detector
         }
-        if (genLevelRange) {
+        if (genLevelRange) {// && passBDTcut
             
             // Fill kinematic efficiency denominator histogram for full particle level range
-            dataContainer.hKineEffParticle[1]->Fill(MCPjetPt, MCPDeltaR);
+            dataContainer.hKineEffParticle[1]->Fill(MCPjetPt, MCPDeltaR);//, 1. / eff_prompt_detector
         }
-        if (recoLevelRange) {
+        if (recoLevelRange) {// && passBDTcut
             // Fill kinematic efficiency denominator histogram for full detector level range
-            dataContainer.hKineEffDetector[1]->Fill(MCDjetPt, MCDDeltaR);
+            dataContainer.hKineEffDetector[1]->Fill(MCDjetPt, MCDDeltaR);//, 1. / eff_prompt_detector
         }
     }
 
@@ -251,7 +251,7 @@ std::vector<TH2D*> performUnfolding(UnfoldData& dataContainer, TH2D* hEfficiency
     dataContainer.hCorrectedInput = (TH2D*)hEfficiencyCorrectedData->Clone("hUnfoldingInput");
     // Correct distribution with detector level kinematic efficiency (remove entries)
     removeOutsideData(dataContainer);
-
+    std::cout << "Before unfolding, input histogram has integral = " << dataContainer.hCorrectedInput->Integral() << "." << std::endl;
     // Calculate particle level kinematic efficiency histograms
     dataContainer.hKineEffParticle[2] = (TH2D*)dataContainer.hKineEffParticle[0]->Clone("hKineEffParticleEfficiency");
     dataContainer.hKineEffParticle[2]->Sumw2();
@@ -264,6 +264,7 @@ std::vector<TH2D*> performUnfolding(UnfoldData& dataContainer, TH2D* hEfficiency
         dataContainer.hUnfolded[iIter - 1]->SetTitle(Form("Immediately unfolded 2D histogram with %d iterations;p_{T,jet}^{gen} (GeV/#it{c});#DeltaR^{gen}", iIter));
         dataContainer.hUnfolded[iIter - 1]->SetName(Form("hUnfolded_iter%d", iIter));
         dataContainer.hUnfolded[iIter - 1]->Sumw2();
+        std::cout << "Unfolding iteration " << iIter << " has integral = " << dataContainer.hUnfolded[iIter - 1]->Integral() << "." << std::endl;
 
         // Correct distribution with particle level kinematic efficiency (add entries)
         dataContainer.hUnfoldedKinCorrected[iIter - 1] = addOutsideData(dataContainer.hKineEffParticle[2],dataContainer.hUnfolded[iIter - 1], iIter);

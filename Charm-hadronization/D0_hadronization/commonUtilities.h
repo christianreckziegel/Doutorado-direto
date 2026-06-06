@@ -967,11 +967,11 @@ TH2D* manualFoldingOld(RooUnfoldResponse response, TH2D* hTruth, TH2D* hMeasured
     return hFolded;
 }
 template<typename T>
-T manualFolding(RooUnfoldResponse response, T hTruth, T hMeasured) {
+T manualFolding(RooUnfoldResponse response, T hTruth, T hMeasured, TString name = "hFolded") {
 
     // Check if T is TH1 or TH2 or TH3
     if constexpr (std::is_same_v<T, TH1D*>) {
-        TH1D* hFolded = (TH1D*)hMeasured->Clone("hFolded");
+        TH1D* hFolded = (TH1D*)hMeasured->Clone(name);
         hFolded->Reset();
         hFolded->Sumw2();
 
@@ -996,7 +996,7 @@ T manualFolding(RooUnfoldResponse response, T hTruth, T hMeasured) {
         return hFolded;
     } else if constexpr (std::is_same_v<T, TH2D*>) {
         // Create empty histogram for the folded data
-        TH2D* hFolded = (TH2D*)hMeasured->Clone("hFolded");
+        TH2D* hFolded = (TH2D*)hMeasured->Clone(name);
         hFolded->Reset();
         hFolded->Sumw2();
 
@@ -1045,7 +1045,7 @@ T manualFolding(RooUnfoldResponse response, T hTruth, T hMeasured) {
     }
     else if constexpr (std::is_same_v<T, TH3D*>) {
         // Create empty histogram for the folded data
-        TH3D* hFolded = (TH3D*)hMeasured->Clone("hFolded");
+        TH3D* hFolded = (TH3D*)hMeasured->Clone(name);
         hFolded->Reset();
         hFolded->Sumw2();
 

@@ -551,13 +551,10 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
         // Create TOP and BOTTOM pads
         // =====================================================
 
-        TPad* padTop = new TPad(
-            Form("padTop_%zu", iHisto),"",0.0, 0.30,1.0, 1.0);
-
+        TPad* padTop = new TPad(Form("padTop_%zu", iHisto),"",0.0, 0.30,1.0, 1.0);
         TPad* padBottom = new TPad(Form("padBottom_%zu", iHisto),"",0.0, 0.0,1.0, 0.30);
 
         padTop->SetBottomMargin(0.02);
-
         padBottom->SetTopMargin(0.02);
         padBottom->SetBottomMargin(0.30);
 
@@ -575,7 +572,8 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
 
         hMC->SetLineColor(kRed+2);
         hMC->SetLineWidth(1);
-        hMC->SetLineStyle(kDashed);
+        hMC->Sumw2();
+        // hMC->SetLineStyle(kDashed);
 
         // Data histogram
         TH1D* hData = hsideBandSubtracted[iHisto];

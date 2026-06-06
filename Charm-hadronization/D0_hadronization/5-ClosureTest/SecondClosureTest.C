@@ -380,7 +380,6 @@ TH2D* CompareClosureTest(TFile* fClosureInput, const SidebandClosureResult& side
         // Create canvas and legend
         cEvolPerJetPt[iJetBin] = new TCanvas(Form("cEvolPerJetPt_bin%zu", iJetBin), Form("Evolution through the analysis steps for p_{T,jet} in [%.1f, %.1f] GeV/c", binning.ptjetBinEdges_particle[iJetBin], binning.ptjetBinEdges_particle[iJetBin+1]), 1920, 1080);
         legEvolPerJetPt[iJetBin] = new TLegend(0.6,0.57,0.80,0.77);
-        legEvolPerJetPt[iJetBin]->AddEntry(hDeltaRInputMCPProj,"Input particle","lp");
         legEvolPerJetPt[iJetBin]->AddEntry(hSidebandSub1DPerJetPt[iJetBin],"Background subtracted","lp");
         legEvolPerJetPt[iJetBin]->AddEntry(hEfficienCorrPerJetPt[iJetBin],"Efficiency corrected","lp");
         legEvolPerJetPt[iJetBin]->AddEntry(hUnfoldedKinCorrectedProjPerJetPt[iJetBin],"Unfolded fully corrected","lp");
@@ -427,8 +426,8 @@ TH2D* CompareClosureTest(TFile* fClosureInput, const SidebandClosureResult& side
     std::cout << "minHistoRange: " << minHistoRange << ", maxHistoRange: " << maxHistoRange << std::endl;
     for (size_t iJetBin = 0; iJetBin < binning.ptjetBinEdges_particle.size() - 1; iJetBin++) {
         if (iJetBin == 0) {
-            minHistoRange = -0.5; // -0.5, 0.8
-            maxHistoRange = 2.8; // 2.8, 1.3
+            minHistoRange = 0.5;   // -0.5, 0.8
+            maxHistoRange = 1.5;    // +2.8, 1.3
             hRatioPerJetPt[iJetBin]->GetYaxis()->SetRangeUser(0.8 * minHistoRange, 1.2 * maxHistoRange);
             hRatioPerJetPt[iJetBin]->Draw();
         } else {
@@ -472,7 +471,7 @@ void SecondClosureTest(){
     // Number of unfolding procedure iterations
     int iterationNumber = 4;
 
-    bool useEmmaYeatsBins = true;
+    bool useEmmaYeatsBins = false;
     TString sEmmaBins;
     if (useEmmaYeatsBins) {
         sEmmaBins = "EmmaYeatsBins";
