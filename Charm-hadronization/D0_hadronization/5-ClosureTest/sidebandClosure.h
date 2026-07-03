@@ -186,14 +186,17 @@ std::pair<FitContainer, HistogramGroup> calculateFitTemplates(TFile* fClosureInp
         // pure reflections histograms
         histogramTemplates.reflections[i]->Sumw2();
         histogramTemplates.reflections[i]->SetLineColor(kGreen+1);
+        //histogramTemplates.reflections[i]->SetLineColorAlpha(kGreen+1, 0.5); // 50% transparent
         histogramTemplates.reflections[i]->SetDirectory(0);
         // pure signals histograms
         histogramTemplates.signals[i]->Sumw2();
         histogramTemplates.signals[i]->SetLineColor(kBlue+1);
+        //histogramTemplates.signals[i]->SetLineColorAlpha(kBlue+1, 0.5); // 50% transparent
         histogramTemplates.signals[i]->SetDirectory(0);
         // signals+reflections histograms: calculate ratios
         histogramTemplates.signals_and_reflections[i]->Sumw2();
         histogramTemplates.signals_and_reflections[i]->SetLineColor(kBlack+1);
+        //histogramTemplates.signals_and_reflections[i]->SetLineColorAlpha(kBlack+1, 0.5); // 50% transparent
     }
     std::cout << "MC templates: histograms created." << std::endl;
     // Fill histograms with appropriate cuts
@@ -345,13 +348,49 @@ std::pair<FitContainer, HistogramGroup> calculateFitTemplates(TFile* fClosureInp
                 signalFit->SetParLimits(0, 0., 10.); // Example constraint for C1_signal: 0, 0., TMath::Infinity()
                 // signalFit->SetParLimits(1, 0., 10.);
             }
+        }
+        std::cout << "MC signal interval " << iInterval << " has sigma1 = " << sigma1 << " and sigma2 = " << sigma2 << std::endl;
+        if (iInterval == 0) { // pT,HF \in [1;2] GeV/c
             
+            signalFit->SetParLimits(3, sigma1 * 0.05, sigma1 * 2.0);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 1) { // pT,HF \in [2;3] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.05, sigma1 * 2.0);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 2) { // pT,HF \in [3;4] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.05, sigma1 * 2.0);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 3) { // pT,HF \in [4;5] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.05, sigma1 * 2.0);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 4) { // pT,HF \in [5;6] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.01, sigma1 * 0.9);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 5) { // pT,HF \in [6;7] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.001, sigma1 * 0.9);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 6) { // pT,HF \in [7;8] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.05, sigma1 * 2.0);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 7) { // pT,HF \in [8;10] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.05, sigma1 * 2.0);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 8) { // pT,HF \in [10;12] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.05, sigma1 * 2.0);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 9) { // pT,HF \in [12;16] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.05, sigma1 * 2.0);
+            // signalFit->SetParLimits(1, 0., 10.);
+        } else if (iInterval == 10) { // pT,HF \in [16;36] GeV/c
+            signalFit->SetParLimits(3, sigma1 * 0.05, sigma1 * 2.0);
+            // signalFit->SetParLimits(1, 0., 10.);
         }
         
 
         histogramTemplates.signals_1d[iInterval]->Fit(signalFit, "RQ0"); // "Q" option performs quiet fit without drawing the fit function
         fTemplateFits.fitSignalOnly.push_back(signalFit);
-        fTemplateFits.fitSignalOnly[iInterval]->SetLineColor(8); // pastel green
+        //fTemplateFits.fitSignalOnly[iInterval]->SetLineColor(8); // pastel green
+        fTemplateFits.fitSignalOnly[iInterval]->SetLineColorAlpha(8, 0.5); // pastel green, 50% transparent
         //fTemplateFits.fitSignalOnly[iInterval]->Print("V");
     }
 
@@ -382,7 +421,8 @@ std::pair<FitContainer, HistogramGroup> calculateFitTemplates(TFile* fClosureInp
 
         histogramTemplates.reflections_1d[iInterval]->Fit(reflectionsFit, "RQ0");
         fTemplateFits.fitReflectionsOnly.push_back(reflectionsFit);
-        fTemplateFits.fitReflectionsOnly[iInterval]->SetLineColor(46); // pastel red
+        //fTemplateFits.fitReflectionsOnly[iInterval]->SetLineColor(46); // pastel red
+        fTemplateFits.fitReflectionsOnly[iInterval]->SetLineColorAlpha(46, 0.5); // pastel red, 50% transparent
         fTemplateFits.fitReflectionsOnly[iInterval]->Print("V");
         std::cout << "A1/A2 = " << fTemplateFits.fitReflectionsOnly[iInterval]->GetParameter(5) / fTemplateFits.fitReflectionsOnly[iInterval]->GetParameter(6) << std::endl;
     }
@@ -462,6 +502,9 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
         double statBoxPos = gPad->GetUxmax(); // Height of the stat box
         gStyle->SetOptStat(0); // Turn off the default stats box
         histogramTemplates.signals_and_reflections_1d[iHisto]->Draw();
+        fTemplateFits.fitSignalOnly[iHisto]->SetLineWidth(1);
+        fTemplateFits.fitReflectionsOnly[iHisto]->SetLineWidth(1);
+        fTemplateFits.fitSignalsAndReflections[iHisto]->SetLineWidth(1);
         fTemplateFits.fitSignalOnly[iHisto]->Draw("same");
         fTemplateFits.fitReflectionsOnly[iHisto]->Draw("same");
         fTemplateFits.fitSignalsAndReflections[iHisto]->Draw("same");
@@ -497,8 +540,14 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
         cDataFits->cd(iHisto+1);
         if (hInvariantMass1D[iHisto]->GetEntries() > 0) {
             hInvariantMass1D[iHisto]->Draw();
-            if (modelToUse != FitModelType::SignalReflectionsOnly)
+            fDataFits.fitSignalOnly[iHisto]->SetLineWidth(1);
+            fDataFits.fitReflectionsOnly[iHisto]->SetLineWidth(1);
+            fDataFits.fitTotal[iHisto]->SetLineWidth(1);
+
+            if (modelToUse != FitModelType::SignalReflectionsOnly) {
+                fDataFits.fitBackgroundOnly[iHisto]->SetLineWidth(1);
                 fDataFits.fitBackgroundOnly[iHisto]->Draw("same");
+            }
             fDataFits.fitSignalOnly[iHisto]->Draw("same");
             fDataFits.fitReflectionsOnly[iHisto]->Draw("same");
             fDataFits.fitTotal[iHisto]->Draw("same");
@@ -522,6 +571,8 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
     // Side-band subtracted histograms
     TCanvas* c1d_sideBandSubtracted = new TCanvas(Form("c1d_sideBandSubtracted_%.0f_%.0f", jetptMin, jetptMax),Form("Side-band subtracted histograms %.0f < pT,jet < %0.f GeV/c", jetptMin, jetptMax),1920,1080);
     c1d_sideBandSubtracted->Divide(nCols,nRows); // columns, lines
+    TCanvas* c1d_sideBandSubtracted_OnlyRation = new TCanvas(Form("c1d_sideBandSubtracted_OnlyRation_%.0f_%.0f", jetptMin, jetptMax),Form("Side-band subtracted ratio histograms %.0f < pT,jet < %.0f GeV/c", jetptMin, jetptMax),1920,1080);
+    c1d_sideBandSubtracted_OnlyRation->Divide(nCols,nRows); // columns, lines
     for(size_t iHisto = 0; iHisto < nHistos; ++iHisto) {
         // c1d_sideBandSubtracted->cd(iHisto+1);
         
@@ -581,7 +632,7 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
         hData->SetLineColor(kBlue+2);
         hData->SetLineWidth(1);
 
-        hData->SetTitle(Form("%.1f < #it{p}_{T,D^{0}} < %.1f GeV/#it{c}",binning.ptHFBinEdges_detector[iHisto],binning.ptHFBinEdges_detector[iHisto + 1]));
+        hData->SetTitle(Form("%.0f < #it{p}_{T,D^{0}} < %.0f GeV/#it{c}",binning.ptHFBinEdges_detector[iHisto],binning.ptHFBinEdges_detector[iHisto + 1]));
 
         // Hide x-axis labels in top pad
         hData->GetXaxis()->SetLabelSize(0);
@@ -595,8 +646,8 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
 
         hData->GetYaxis()->SetRangeUser(ymin, ymax);
 
-        hData->Draw("E");
-        hMC->Draw("HIST SAME");
+        hData->Draw();
+        hMC->Draw("same");
         TLegend* legsubtracted = new TLegend(0.6,0.57,0.85,0.77);
         legsubtracted->AddEntry(hData,"Subtracted", "l");
         legsubtracted->AddEntry(hMC,"Truth", "l");
@@ -608,14 +659,20 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
 
         padBottom->cd();
 
+        
+        
         TH1D* hRatio = (TH1D*) hData->Clone(Form("hRatio_%zu", iHisto));
-
         hRatio->Divide(hMC);
-
-        hRatio->SetTitle("");
-
         hRatio->GetYaxis()->SetTitle("Data/MC");
         hRatio->GetXaxis()->SetTitle("#Delta R");
+
+        // Ratio = 1 line
+        TLine* line = new TLine(hRatio->GetXaxis()->GetXmin(),1.0,hRatio->GetXaxis()->GetXmax(),1.0);
+        line->SetLineStyle(kDashed);
+        c1d_sideBandSubtracted_OnlyRation->cd(iHisto+1);
+        hRatio->SetTitle(Form("%.0f < #it{p}_{T,D^{0}} < %.0f GeV/#it{c}",binning.ptHFBinEdges_detector[iHisto],binning.ptHFBinEdges_detector[iHisto + 1]));
+        hRatio->Draw();
+        line->Draw("same");
 
         hRatio->GetYaxis()->SetNdivisions(505);
 
@@ -632,13 +689,9 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
 
         hRatio->SetMarkerStyle(20);
         hRatio->SetMarkerSize(0.7);
-
+        hRatio->SetTitle("");
+        padBottom->cd();
         hRatio->Draw("EP");
-
-        // Ratio = 1 line
-        TLine* line = new TLine(hRatio->GetXaxis()->GetXmin(),1.0,hRatio->GetXaxis()->GetXmax(),1.0);
-
-        line->SetLineStyle(kDashed);
         line->Draw("same");
     }
     
@@ -661,6 +714,7 @@ void PlotHistograms(HistogramGroup histogramTemplates, FitContainer fTemplateFit
     cDataFits2D->Print(imagePath + Form("sb_subtraction_deltaR_" + sEmmaBins + "_%.0f_to_%.0fGeV.pdf",jetptMin,jetptMax));
     cDataFits->Print(imagePath + Form("sb_subtraction_deltaR_" + sEmmaBins + "_%.0f_to_%.0fGeV.pdf",jetptMin,jetptMax));
     c1d_sideBandSubtracted->Print(imagePath + Form("sb_subtraction_deltaR_" + sEmmaBins + "_%.0f_to_%.0fGeV.pdf",jetptMin,jetptMax));
+    c1d_sideBandSubtracted_OnlyRation->Print(imagePath + Form("sb_subtraction_deltaR_" + sEmmaBins + "_%.0f_to_%.0fGeV.pdf",jetptMin,jetptMax));
     cDeltaR_vs_PtD->Print(imagePath + Form("sb_subtraction_deltaR_" + sEmmaBins + "_%.0f_to_%.0fGeV.pdf)",jetptMin,jetptMax));
 }
 
@@ -670,6 +724,7 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
                                                       const FitModelType& modelToUse) {
     //
     TH2D* hDeltaR_vs_PtD;
+    TH2D* hDeltaR_vs_PtDOracle;
     // mass histogram
     int massBins = 50; // default=100 
     double minMass = 1.72; // use from 1.72, used to use 1.67
@@ -716,6 +771,11 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
         hInvariantMass2D[i]->Sumw2();
         hInvariantMass2DOracle[i]->Sumw2();
     }
+    int nPtBins = binning.ptHFBinEdges_detector.size() - 1;
+    int nDeltaRBins = binning.deltaRBinEdges_detector.size() - 1;
+    hDeltaR_vs_PtDOracle = new TH2D(Form("hDeltaR_vs_PtDOracle_%0.f_to_%0.fGeV", jetptMin, jetptMax), "#DeltaR vs #it{p}_{T,D^{0}};#DeltaR;#it{p}_{T,D^{0}} (GeV/#it{c})",
+                                    nDeltaRBins, binning.deltaRBinEdges_detector.data(),  // X: ΔR
+                                    nPtBins, binning.ptHFBinEdges_detector.data()); // Y: pT,D);
     std::cout << "Finished creating 2D invariant mass histograms.\n";
     // ----- Fill data
     // Defining cuts
@@ -817,6 +877,7 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
                         // Fill the "oracle" histogram with true D0s (no reflections, no background)
                         if (isRealD0) {
                             hInvariantMass2DOracle[iEdge]->Fill(MCDhfMass, MCDdeltaR);
+                            hDeltaR_vs_PtDOracle->Fill(MCDdeltaR, MCDhfPt);
                         }
                         
                     }
@@ -911,16 +972,16 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
         // Different sigma for each pT,HF bin
         if (iHisto == 0) {          // 1 < pT,D < 2 GeV/c
             sigma_reference = 0.0105;
-            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.5 * sigma_reference, 1.5 * sigma_reference); // sigma_1 = 0.0105
+            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.05 * sigma_reference, 0.95 * sigma_reference); // sigma_1 = 0.0105
         } else if (iHisto == 1) {   // 2 < pT,D < 3 GeV/c
             sigma_reference = 0.0123;
-            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.5 * sigma_reference, 1.5 * sigma_reference); // sigma_1 = 0.0123
+            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.3 * sigma_reference, 1.5 * sigma_reference); // sigma_1 = 0.0123
         } else if (iHisto == 2) {   // 3 < pT,D < 4 GeV/c
             sigma_reference = 0.0139;
-            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.5 * sigma_reference, 2.0 * sigma_reference); // sigma_1 = 0.0139
+            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.3 * sigma_reference, 1.9 * sigma_reference); // sigma_1 = 0.0139
         } else if (iHisto == 3) {   // 4 < pT,D < 5 GeV/c
             sigma_reference = 0.0157;
-            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.5 * sigma_reference, 2.0 * sigma_reference); // sigma_1 = 0.0157
+            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.05 * sigma_reference, 0.9 * sigma_reference); // sigma_1 = 0.0157
         } else if (iHisto == 4) {   // 5 < pT,D < 6 GeV/c
             sigma_reference = 0.0172;
             fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.5 * sigma_reference, 1.5 * sigma_reference); // sigma_1 = 0.0172
@@ -932,13 +993,13 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
             fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.5 * sigma_reference, 1.5 * sigma_reference); // sigma_1 = 0.0199
         } else if (iHisto == 7) {   // 8 < pT,D < 12 GeV/c
             sigma_reference = 0.0223;
-            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.5 * sigma_reference, 1.5 * sigma_reference); // sigma_1 = 0.0223
+            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.4 * sigma_reference, 1.5 * sigma_reference); // sigma_1 = 0.0223
         } else if (iHisto == 8) {   // 12 < pT,D < 16 GeV/c
             sigma_reference = 0.0240;
             fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.3 * sigma_reference, 1.5 * sigma_reference); // sigma_1 = 0.0240
         } else if (iHisto == 9) {   // 16 < pT,D < 24 GeV/c
             sigma_reference = 0.0240;
-            fDataFits.fitTotal[iHisto]->SetParLimits(5, 1.0 * sigma_reference, 2.0 * sigma_reference); // sigma_1 = 0.0240
+            fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.5 * sigma_reference, 2.0 * sigma_reference); // sigma_1 = 0.0240
         } else if (iHisto == 10) {  // 24 < pT,D < 36 GeV/c
             sigma_reference = 0.0373;
             fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.2 * sigma_reference, 1.5 * sigma_reference); // sigma_1 = 0.0373
@@ -946,7 +1007,8 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
         // sigma_reference = 0.012;
         // fDataFits.fitTotal[iHisto]->SetParLimits(5, 0.35 * sigma_reference, 2.0 * sigma_reference);
         // Choose line color
-        fDataFits.fitTotal[iHisto]->SetLineColor(kBlack);
+        //fDataFits.fitTotal[iHisto]->SetLineColor(kBlack);
+        fDataFits.fitTotal[iHisto]->SetLineColorAlpha(kBlack, 0.5); // 50% transparent
         // Perform fit with "Q" (quiet) option: no drawing of the fit function
         hInvariantMass1D[iHisto]->Fit(fDataFits.fitTotal[iHisto], "Q0");
 
@@ -973,7 +1035,8 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
         fDataFits.fitBackgroundOnly.push_back(new TF1(Form("backgroundOnlyFit_%zu_%0.f_to_%0.fGeV", iHisto, jetptMin, jetptMax), fitWrapper<PowerLawBackgroundModel>, minMass, maxMass, 2));
         fDataFits.fitBackgroundOnly[iHisto]->SetParameters(a_par,b_par); // fDataFits.size()-1 = the latest added to the vector
         fDataFits.fitBackgroundOnly[iHisto]->SetLineStyle(kDashed);
-        fDataFits.fitBackgroundOnly[iHisto]->SetLineColor(kRed+1);
+        //fDataFits.fitBackgroundOnly[iHisto]->SetLineColor(kRed+1);
+        fDataFits.fitBackgroundOnly[iHisto]->SetLineColorAlpha(kRed+1, 0.5); // 50% transparent
 
         // Extract signal-related parameters from the total fit
         double a1Signal = fDataFits.fitTotal[iHisto]->GetParameter(2);              // A1 signal
@@ -990,7 +1053,8 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
         fDataFits.fitSignalOnly[iHisto]->FixParameter(5, sigmaSignal);
         fDataFits.fitSignalOnly[iHisto]->FixParameter(6, Sigma1toSigma2MCSignalRatio);
         fDataFits.fitSignalOnly[iHisto]->SetLineStyle(kDashed);
-        fDataFits.fitSignalOnly[iHisto]->SetLineColor(kBlue+1);
+        //fDataFits.fitSignalOnly[iHisto]->SetLineColor(kBlue+1);
+        fDataFits.fitSignalOnly[iHisto]->SetLineColorAlpha(kBlue+1, 0.5); // 50% transparent
 
         // Extract reflection-related parameters from the total fit
         double A1SignalToA1ReflectionMCRatios = fDataFits.fitTotal[iHisto]->GetParameter(7);    // A1 signal / A1 reflection
@@ -1013,7 +1077,8 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
         fDataFits.fitReflectionsOnly[iHisto]->FixParameter(11, sigma1Reflection);
         fDataFits.fitReflectionsOnly[iHisto]->FixParameter(12, sigma2Reflection);
         fDataFits.fitReflectionsOnly[iHisto]->SetLineStyle(kDashed);
-        fDataFits.fitReflectionsOnly[iHisto]->SetLineColor(kGreen+3);
+        //fDataFits.fitReflectionsOnly[iHisto]->SetLineColor(kGreen+3);
+        fDataFits.fitReflectionsOnly[iHisto]->SetLineColorAlpha(kGreen+3, 0.5); // 50% transparent
     }
     std::cout << "Finished performing fits on DATA histograms.\n";
     // Side-band method
@@ -1054,7 +1119,12 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
                 h_back_subtracted->Scale(S / (S + Rs));
                 // Account for two sigma_primary only area used for signal region
                 double coverage = TMath::Erf(signalSigmas / sqrt(2)); // coverage of a Gaussian in a +/- signalSigmas window
-                double twoSigmaArea = fDataFits.fitSignalOnly[iHisto]->Integral(m_0 - signalSigmas * sigma, m_0 + signalSigmas * sigma);
+                // double twoSigmaArea = fDataFits.fitSignalOnly[iHisto]->Integral(m_0 - signalSigmas * sigma, m_0 + signalSigmas * sigma);
+
+                double sigLowEdge  = hInvariantMass2D[iHisto]->GetXaxis()->GetBinLowEdge(lowBin);
+                double sigHighEdge = hInvariantMass2D[iHisto]->GetXaxis()->GetBinUpEdge(highBin);
+                double twoSigmaArea = fDataFits.fitSignalOnly[iHisto]->Integral(sigLowEdge, sigHighEdge);
+
                 double totalBoundsArea = fDataFits.fitSignalOnly[iHisto]->Integral(minMass, maxMass);
                 coverage = twoSigmaArea / totalBoundsArea;
                 std::cout << "2 sigmas for signal region has coverage of " << coverage << std::endl;
@@ -1071,7 +1141,12 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
                 h_back_subtracted->Scale(S / (S + Rs));
                 // Account for two sigma only area used for signal region
                 double coverage = TMath::Erf(signalSigmas / sqrt(2)); // coverage of a Gaussian in a +/- signalSigmas window
-                double twoSigmaArea = fDataFits.fitSignalOnly[iHisto]->Integral(m_0 - signalSigmas * sigma, m_0 + signalSigmas * sigma);
+                // double twoSigmaArea = fDataFits.fitSignalOnly[iHisto]->Integral(m_0 - signalSigmas * sigma, m_0 + signalSigmas * sigma);
+
+                double sigLowEdge  = hInvariantMass2D[iHisto]->GetXaxis()->GetBinLowEdge(lowBin);
+                double sigHighEdge = hInvariantMass2D[iHisto]->GetXaxis()->GetBinUpEdge(highBin);
+                double twoSigmaArea = fDataFits.fitSignalOnly[iHisto]->Integral(sigLowEdge, sigHighEdge);
+
                 double totalBoundsArea = fDataFits.fitSignalOnly[iHisto]->Integral(minMass, maxMass);
                 coverage = twoSigmaArea / totalBoundsArea;
                 std::cout << "2 sigmas for signal region has coverage of " << coverage << std::endl;
@@ -1156,7 +1231,12 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
 
             // Account for two sigma only area used for signal region
             double coverage = TMath::Erf(signalSigmas / sqrt(2)); // coverage of a Gaussian in a +/- signalSigmas window
-            double twoSigmaArea = fDataFits.fitSignalOnly[iHisto]->Integral(m_0 - signalSigmas * sigma, m_0 + signalSigmas * sigma);
+            // double twoSigmaArea = fDataFits.fitSignalOnly[iHisto]->Integral(m_0 - signalSigmas * sigma, m_0 + signalSigmas * sigma);
+
+            double sigLowEdge  = hInvariantMass2D[iHisto]->GetXaxis()->GetBinLowEdge(lowBin);
+            double sigHighEdge = hInvariantMass2D[iHisto]->GetXaxis()->GetBinUpEdge(highBin);
+            double twoSigmaArea = fDataFits.fitSignalOnly[iHisto]->Integral(sigLowEdge, sigHighEdge);
+
             double totalBoundsArea = fDataFits.fitSignalOnly[iHisto]->Integral(minMass, maxMass);
             coverage = twoSigmaArea / totalBoundsArea;
             std::cout << "2 sigmas for signal region has coverage of " << coverage << std::endl;
@@ -1190,8 +1270,8 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
     std::cout << std::endl;
     std::cout << "Finished performing side-band subtraction.\n";
     // ----- Create 2D distribution of DeltaR vs. pT,D0
-    int nPtBins = binning.ptHFBinEdges_detector.size() - 1;
-    int nDeltaRBins = binning.deltaRBinEdges_detector.size() - 1;
+    nPtBins = binning.ptHFBinEdges_detector.size() - 1;
+    nDeltaRBins = binning.deltaRBinEdges_detector.size() - 1;
     hDeltaR_vs_PtD = new TH2D(Form("hDeltaR_vs_PtD_%0.f_to_%0.fGeV", jetptMin, jetptMax), "#DeltaR vs #it{p}_{T,D^{0}};#DeltaR;#it{p}_{T,D^{0}} (GeV/#it{c})",
                                   nDeltaRBins, binning.deltaRBinEdges_detector.data(),  // X: ΔR
                                   nPtBins, binning.ptHFBinEdges_detector.data()); // Y: pT,D);
@@ -1223,6 +1303,11 @@ std::pair<TH2D*, std::vector<bool>> AnalyzeJetPtRange(TFile* fClosureInput, cons
             hDeltaR_vs_PtD->SetBinContent(xBin, yBin, content);
             hDeltaR_vs_PtD->SetBinError(xBin, yBin, contentError);
         }
+    }
+
+    bool useOracle = true;
+    if (useOracle) {
+        hDeltaR_vs_PtD = (TH2D*) hDeltaR_vs_PtDOracle->Clone(Form("hDeltaR_vs_PtD_OracleClone_%0.f_to_%0.fGeV", jetptMin, jetptMax));
     }
     std::cout << "Plotting and storing data to PDF file..." << std::endl;
     // Plot histograms and fits for visualization in a file
